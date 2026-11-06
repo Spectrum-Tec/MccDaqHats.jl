@@ -33,7 +33,7 @@ export mcc128_a_in_range_read, mcc128_a_in_range_write
 export mcc128_a_in_read
 export mcc128_a_in_scan_actual_rate
 export mcc128_a_in_scan_start, mcc128_a_in_scan_buffer_size, mcc128_a_in_scan_status
-export mcc128_a_in_scan_read, mcc128_a_in_scan_read!, mcc128_a_in_scan_channel_count
+export mcc128_a_in_scan_read, #=mcc128_a_in_scan_read!,=# mcc128_a_in_scan_channel_count
 export mcc128_a_in_scan_stop, mcc128_a_in_scan_cleanup
 
 # from mcc172.jl
