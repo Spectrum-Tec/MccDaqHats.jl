@@ -337,7 +337,7 @@ function mcc128_a_in_read(address::Integer, channel::Integer; options::Union{Int
 end
 
 """
-	function mcc172_a_in_scan_start(address::Int32, channel_mask::UInt8, samples_per_channel::UInt32, options::Vector{T}) where T<:Options
+	mcc172_a_in_scan_start(address::Int32, channel_mask::UInt8, samples_per_channel::UInt32, options::Vector{T}) where T<:Options
 Put the options as a vector and this program will perform the option masking and call the scan start program
 
 Note options must be an Integer or Cenum [OPTS_DEFAULT, OPTS_NOSCALEDATA, OPTS_NOCALIBRATEDATA, OPTS_EXTCLOCK, OPTS_EXTTRIGGER, OPTS_CONTINUOUS])`
@@ -648,7 +648,8 @@ end
 
 
 # created by Clang but not in documentation
-function mcc128_a_in_scan_queue_start(address, queue_count, queue, samples_per_channel, sample_rate_per_channel, options)
+function mcc128_a_in_scan_queue_start(address, queue_count, samples_per_channel, sample_rate_per_channel, options)
+    queue = Ref{UInt8}()
     resultcode = ccall((:mcc128_a_in_scan_queue_start, libdaqhats), Cint, (UInt8, UInt8, Ptr{UInt8}, UInt32, Cdouble, UInt32), address, queue_count, queue, samples_per_channel, sample_rate_per_channel, options)
     mcc_error(resultcode)
 	return resultcode, unsafe_load(queue)
@@ -662,30 +663,11 @@ function mcc128_test_clock(address, mode, value)
 end
 
 function mcc128_test_trigger(address, state)
+    state = Ref{UInt8}()
     resultcode = ccall((:mcc128_test_trigger, libdaqhats), Cint, (UInt8, Ptr{UInt8}), address, state)
     mcc_error(resultcode)
-	return resultcode
+	return resultcode, state[]
 end
-
-const A_IN_MODE_SE_FLAG = 0x00
-
-const A_IN_MODE_DIFF_FLAG = 0x08
-
-const A_IN_MODE_BIT_MASK = 0x08
-
-const A_IN_MODE_BIT_POS = 3
-
-const A_IN_RANGE_BIP_10V_FLAG = 0x00
-
-const A_IN_RANGE_BIP_5V_FLAG = 0x10
-
-const A_IN_RANGE_BIP_2V_FLAG = 0x20
-
-const A_IN_RANGE_BIP_1V_FLAG = 0x30
-
-const A_IN_RANGE_BIT_MASK = 0x30
-
-const A_IN_RANGE_BIT_POS = 4
 
 #=
 # exports

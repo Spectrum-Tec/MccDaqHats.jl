@@ -42,13 +42,6 @@ end
     RESULT_UNDEFINED = -10
 end
 
-@cenum TriggerMode::UInt32 begin
-    TRIG_RISING_EDGE = 0
-    TRIG_FALLING_EDGE = 1
-    TRIG_ACTIVE_HIGH = 2
-    TRIG_ACTIVE_LOW = 3
-end
-
 @cenum SourceType::UInt8 begin
     SOURCE_LOCAL = 0
     SOURCE_MASTER = 1
@@ -63,6 +56,59 @@ end
 	OPTS_EXTTRIGGER = 0x0008      # Use an external trigger source.
 	OPTS_CONTINUOUS = 0x0010      # Run until explicitly stopped.
 end
+
+#@cenum Status::UInt32 begin       # These were made into cenum on 2026 Nov 28
+	STATUS_HW_OVERRUN = 0x0001
+	STATUS_BUFFER_OVERRUN = 0x0002
+	STATUS_TRIGGERED = 0x0004
+	STATUS_RUNNING = 0x0008
+#end
+
+@cenum TriggerMode::UInt32 begin
+    TRIG_RISING_EDGE = 0
+    TRIG_FALLING_EDGE = 1
+    TRIG_ACTIVE_HIGH = 2
+    TRIG_ACTIVE_LOW = 3
+end
+
+# DIO Configuration Items
+@cenum DIOConfigItem::UInt8 begin
+    DIO_DIRECTION       = 0    # Configure channel direction
+    DIO_PULL_CONFIG     = 1    # Configure pull-up/down resistor
+    DIO_PULL_ENABLE     = 2    # Enable pull-up/down resistor
+    DIO_INPUT_INVERT    = 3    # Configure input inversion
+    DIO_INPUT_LATCH     = 4    # Configure input latching
+    DIO_OUTPUT_TYPE     = 5    # Configure output type
+    DIO_INT_MASK        = 6    # Configure interrupt mask
+end
+
+const A_IN_MODE_SE_FLAG = 0x00
+
+const A_IN_MODE_DIFF_FLAG = 0x08
+
+const A_IN_MODE_BIT_MASK = 0x08
+
+const A_IN_MODE_BIT_POS = 3
+
+const A_IN_RANGE_BIP_10V_FLAG = 0x00
+
+const A_IN_RANGE_BIP_5V_FLAG = 0x10
+
+const A_IN_RANGE_BIP_2V_FLAG = 0x20
+
+const A_IN_RANGE_BIP_1V_FLAG = 0x30
+
+const A_IN_RANGE_BIT_MASK = 0x30
+
+const A_IN_RANGE_BIT_POS = 4
+
+const OPEN_TC_VALUE = -9999.0
+
+const OVERRANGE_TC_VALUE = -8888.0
+
+const COMMON_MODE_TC_VALUE = -7777.0
+
+const MAX_NUMBER_HATS = 8
 
 struct HatInfoTemp
     address::UInt8 						# The board address.
@@ -114,7 +160,7 @@ end
 mcc_error(code::Integer) = all(code .!= [0, -2]) && throw(MccError(code))
 
 """
-	function printerror(resultcode)
+	printerror(resultcode)
 Print error code text from error code number (deprecated)
 """
 function printerror(resultcode)
@@ -136,6 +182,27 @@ function printerror(resultcode)
 end
 
 """
+	mcc_status_decode(statuscode::Int)
+This function returns a structure of the meaning of the status of the calls: mcc172_a_in_scan_status and mcc172_a_in_scan_read.  
+
+	struct Status
+		hardwareoverrun::Bool
+		bufferoverrun::Bool
+		triggered::Bool
+		running::Bool
+	end
+"""
+function mcc_status_decode(statuscode::Integer)
+	# made return code to an Array of descriptive strings
+	returncode = UInt16(statuscode)
+	status = Status(returncode & 0b1 == 0b1 ? true : false,
+					returncode & 0b10 == 0b10 ? true : false,
+					returncode & 0b100 == 0b100 ? true : false,
+					returncode & 0b1000 == 0b1000 ? true : false)
+	return status
+end
+
+"""
 	hat_list_count(filter_id::HatIDs)
 	
 Count detected DAQ HAT boards.
@@ -153,15 +220,11 @@ end
 	hat_list([filter_id::HatIDs, [number]]; countnum = false)
 
 Return a list of detected DAQ HAT boards.
-
 `hat_list()` : Synonym for hat_list(HAT_ID_ANY)
-
 `hat_list(filter_id::HatIDs)` : All detected DAQ HAT boards of specified type.
-
 `hat_list(filter_id::HatIDs, number::Integer)` : List of detected DAQ HAT boards up to the specified number.
-
 `filter_id types: ``HAT_ID_ANY, HAT_ID_MCC_118, HAT_ID_MCC_118_BOOTLOADER, 
-HAT_ID_MCC_128, HAT_ID_MCC_134, HAT_ID_MCC_152. HAT_ID_MCC_172``
+	HAT_ID_MCC_128, HAT_ID_MCC_134, HAT_ID_MCC_152. HAT_ID_MCC_172``
 """
 function hat_list()
 	hat_list(HAT_ID_ANY)	 # Match any DAQ HAT ID in hatlist()
@@ -176,14 +239,9 @@ function hat_list(filter_id::HatIDs)
 end
 
 function hat_list(filter_id::HatIDs, number::Integer)
-	
-	if number < 1
-		error("Must have at least 1 HAT")
-	end
-
+	number < 1 && error("Must have at least 1 HAT")
 	# number of HATS installed
-	numbermax = ccall((:hat_list, libdaqhats),
-	Cint, (UInt16, Ptr{Cvoid}), filter_id, C_NULL)
+	numbermax = ccall((:hat_list, libdaqhats), Cint, (UInt16, Ptr{Cvoid}), filter_id, C_NULL)
 
 	if number <= numbermax
 		# generate variables for ccall below
@@ -208,6 +266,7 @@ function hat_list(filter_id::HatIDs, number::Integer)
 	else
 		error("Requesting $number '$filter_id' HATS $numbermax installed")
 	end
+	mcc_error(resultcode)
 	return list	
 end
 
@@ -222,24 +281,68 @@ function hat_error_message(result)
 end
 
 """
-	mcc_status_decode(statuscode::Int)
-This function returns a structure of the meaning of the status of the calls: mcc172_a_in_scan_status and mcc172_a_in_scan_read.  
+	hat_wait_for_interrupt(timeout)
+Wait for an interrupt to occur.  (Not tested)
 
-	struct Status
-		hardwareoverrun::Bool
-		bufferoverrun::Bool
-		triggered::Bool
-		running::Bool
-	end
+It waits for the interrupt signal to become active, with a timeout parameter.
+
+This function only applies when using devices that can generate an interrupt: 
+    MCC 152
+
+Parameters:
+    timeout – Wait timeout in milliseconds. -1 to wait forever, 0 to return immediately.
+
+Returns:
+    RESULT_TIMEOUT, RESULT_SUCCESS, or RESULT_UNDEFINED.
 """
-function mcc_status_decode(statuscode::Integer)
-	# made return code to an Array of descriptive strings
-	returncode = UInt16(statuscode)
-	status = Status(returncode & 0b1 == 0b1 ? true : false,
-					returncode & 0b10 == 0b10 ? true : false,
-					returncode & 0b100 == 0b100 ? true : false,
-					returncode & 0b1000 == 0b1000 ? true : false)
-	return status
+function hat_wait_for_interrupt(timeout)
+    result = ccall((:hat_wait_for_interrupt, libdaqhats), Cint, (Cint,), timeout)
+	return result
+end
+
+"""
+	hat_interrupt_callback_enable(_function, user_data)
+Enable an interrupt callback function.  (Must be C-function?)
+
+Set a function that will be called when a DAQ HAT interrupt occurs. The function must have a void return type and void * argument, such as:
+
+void function(void* user_data)
+
+The function will be called when the DAQ HAT interrupt signal becomes active, and cannot be called again until the interrupt signal becomes inactive. Active sources become inactive when manually cleared (such as reading the digital I/O inputs or clearing the interrupt enable.) If not latched, an active source also becomes inactive when the value returns to the original value (the value at the source before the interrupt was generated.)
+
+The user_data argument can be used for passing a reference to anything needed by the callback function. It will be passed to the callback function when the interrupt occurs. Set it to NULL if not needed.
+
+There may only be one callback function at a time; if you call this when a function is already set as the callback function then it will be replaced with the new function and the old function will no longer be called if an interrupt occurs.
+
+The callback function may be disabled with hat_interrupt_callback_disable().
+
+This function only applies when using devices that can generate an interrupt:
+    MCC 152
+
+Parameters:
+    function – The callback function.
+    user_data – The data to pass to the callback function.
+
+Returns:
+    RESULT_SUCCESS or RESULT_UNDEFINED.
+"""
+function hat_interrupt_callback_enable(_function, user_data)
+	# This is designed for c-language callbacks, not sure how it translates to Julia, not tested
+    result = ccall((:hat_interrupt_callback_enable, libdaqhats), Cint, (Ptr{Cvoid}, Ptr{Cvoid}), _function, user_data)
+	return result
+end
+
+"""
+	hat_interrupt_callback_disable()
+Disable interrupt callbacks. (Not tested)
+
+Removes any callback function from the interrupt handler.
+
+Returns:
+    RESULT_SUCCESS or RESULT_UNDEFINED.
+"""
+function hat_interrupt_callback_disable()
+    ccall((:hat_interrupt_callback_disable, libdaqhats), Cint, ())
 end
 
 # The following for mcc152 only, not debugged nor exported
@@ -260,81 +363,7 @@ function hat_interrupt_state()
 	return st
 end
 
-"""
-	hat_wait_for_interrupt(timeout)
-Wait for an interrupt to occur.
-
-It waits for the interrupt signal to become active, with a timeout parameter.
-
-This function only applies when using devices that can generate an interrupt:
-MCC 152
-
-Parameters: timeout – Wait timeout in milliseconds. -1 to wait forever, 0 to return immediately.
-
-Returns: RESULT_TIMEOUT, RESULT_SUCCESS, or RESULT_UNDEFINED.
-"""
-function hat_wait_for_interrupt(timeout)
-    resultCode = ccall((:hat_wait_for_interrupt, libdaqhats), Cint, (Cint,), timeout)
-	printError(resultCode)
-	return resultCode
-end
-
-function hat_interrupt_callback_enable(_function, user_data)
-    ccall((:hat_interrupt_callback_enable, libdaqhats), Cint, (Ptr{Cvoid}, Ptr{Cvoid}), _function, user_data)
-end
-
-function hat_interrupt_callback_disable()
-    ccall((:hat_interrupt_callback_disable, libdaqhats), Cint, ())
-end
-
-const A_IN_MODE_SE_FLAG = 0x00
-
-const A_IN_MODE_DIFF_FLAG = 0x08
-
-const A_IN_MODE_BIT_MASK = 0x08
-
-const A_IN_MODE_BIT_POS = 3
-
-const A_IN_RANGE_BIP_10V_FLAG = 0x00
-
-const A_IN_RANGE_BIP_5V_FLAG = 0x10
-
-const A_IN_RANGE_BIP_2V_FLAG = 0x20
-
-const A_IN_RANGE_BIP_1V_FLAG = 0x30
-
-const A_IN_RANGE_BIT_MASK = 0x30
-
-const A_IN_RANGE_BIT_POS = 4
-
-const OPEN_TC_VALUE = -9999.0
-
-const OVERRANGE_TC_VALUE = -8888.0
-
-const COMMON_MODE_TC_VALUE = -7777.0
-
-const MAX_NUMBER_HATS = 8
-#=
-const OPTS_DEFAULT = 0x0000
-
-const OPTS_NOSCALEDATA = 0x0001
-
-const OPTS_NOCALIBRATEDATA = 0x0002
-
-const OPTS_EXTCLOCK = 0x0004
-
-const OPTS_EXTTRIGGER = 0x0008
-
-const OPTS_CONTINUOUS = 0x0010
-
-const STATUS_HW_OVERRUN = 0x0001
-
-const STATUS_BUFFER_OVERRUN = 0x0002
-
-const STATUS_TRIGGERED = 0x0004
-
-const STATUS_RUNNING = 0x0008
-=#
+#==#
 
 #=# exports
 const PREFIXES = ["mcc"]

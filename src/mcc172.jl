@@ -17,7 +17,7 @@ struct MCC172DeviceInfo
 end
 
 """
-	function chandict()
+	chandict()
 Dictionary of channel definitions (addresses)
 """
 function chandict()
@@ -93,7 +93,7 @@ function mcc172_info()
 #   This line recalculates the data from the ccall.
 #	mcc172_device_info = MCC172DeviceInfo(2, -2^23, 2^23-1, -5.0, 5.0-10/2^24, -5.0, 5.0)
 
-	output_ptr = ccall((:mcc172_info, "libdaqhats"), 
+	output_ptr = ccall((:mcc172_info, libdaqhats), 
 		Ptr{MCC172DeviceInfo}, ())
 #	if output_ptr == C_NULL  # Assumed, need to check
 #		throw(OutOfMemoryError())
@@ -386,14 +386,14 @@ function mcc172_a_in_clock_config_read(address::Integer)
 	mcc_error(resultcode)
 
 	# synced[]: Receives  syncronization status (0x00: sync in progress, 0x01: sync complete)
-	if synced[] == 0x00
+	#=if synced[] == 0x00
 		sync = false
 	elseif synced[] == 0x01
 		sync = true
 	else
 		error("synced[] must be 0x00 or 0x01")
-	end
-	return resultcode, clock_source[], sample_rate_per_channel[], sync
+	end=#
+	return resultcode, clock_source[], sample_rate_per_channel[], Bool(synced[])
 end
 
 
@@ -568,7 +568,7 @@ function mcc172_a_in_scan_start(address::Integer, channel_mask::Integer, samples
 end
 
 """
-	function mcc172_a_in_scan_start(address::Int32, channel_mask::UInt8, samples_per_channel::UInt32, options::Vector{T}) where T<:Options
+	mcc172_a_in_scan_start(address::Int32, channel_mask::UInt8, samples_per_channel::UInt32, options::Vector{T}) where T<:Options
 Put the options as a vector and this program will perform the option masking and call the scan start program
 
 Note options must be a Cenum [OPTS_DEFAULT, OPTS_NOSCALEDATA, OPTS_NOCALIBRATEDATA, OPTS_EXTCLOCK, OPTS_EXTTRIGGER, OPTS_CONTINUOUS])`

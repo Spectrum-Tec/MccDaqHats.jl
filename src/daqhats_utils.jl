@@ -2,7 +2,7 @@
 
     # type: (HatIDs) -> int
 """
-function select_hat_device(filter_by_id)
+    select_hat_device(filter_by_id)
 This function performs a query of available DAQ HAT devices and determines
 the address of a single DAQ HAT device to be used in an example.  If a
 single HAT device is present, the address for that device is automatically
@@ -61,7 +61,7 @@ end
 
 # This one not required? but taken from Python
 """
-function enum_mask_to_string(enum_type, bit_mask):
+    enum_mask_to_string(enum_type, bit_mask):
 This function converts a mask of values defined by an IntEnum class to a
 comma separated string of names corresponding to the IntEnum names of the
 values included in a bit mask.
@@ -90,7 +90,7 @@ function enum_mask_to_string(enum_type::Integer, bit_mask::Integer)
 end
 
 """
-    function chan_list_to_mask(chan_list::Vector{T})
+    chan_list_to_mask(chan_list::Vector{T})
 The vector contains the number for each channel that is activated
 
 channel_list = [0, 1]  means both channel 0 and 1 are activated.  
@@ -106,26 +106,38 @@ end
 
 
 """
-    function validate_channels(channel_set, number_of_channels)
+    validate_channels(channel_set, number_of_channels)
+Raises a ValueError exception if a channel number in the set of channels is not in the range of available channels.
 
-    Raises a ValueError exception if a channel number in the set of
-    channels is not in the range of available channels.
+Args:
+    channel_set (set): A set of channel numbers.
+    number_of_channels (int): The number of available channels.
 
-    Args:
-        channel_set (set): A set of channel numbers.
-        number_of_channels (int): The number of available channels.
+Returns:
+    None
 
-    Returns:
-        None
-
-    Raises:
-        ValueError: If there is an invalid channel specified.
+Raises:
+    ValueError: If there is an invalid channel specified.
 
 """
-function validate_channels(channel_set::Vector{<:Integer}, number_of_channels::Integer)
-    # not sure if I have this right
-    valid_chans = 0:number_of_channels - 1
+function validate_channels(channel_set::Vector{<:Integer})
+    # this is for boards not channels
+    number_of_channels = length(channel_set)
+    valid_chans = 1:number_of_channels
     if !issubset(channel_set, valid_chans)
         error("Error: Invalid channel selected - must be $(min(valid_chans)) - $(max(valid_chans))")
     end
 end
+
+"""
+    waituntil(stoptime)
+Wait until specified time for timing loops as required for MCC152
+
+Stop time is determined by stoptime = time_ns() + round(UInt64, 1e9*deltatime)
+"""
+@inline function waituntil(stoptime::UInt64)
+    while time_ns() < stoptime
+    end
+    return nothing
+end
+
