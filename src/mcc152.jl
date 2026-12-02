@@ -140,7 +140,8 @@ Returns:
 Result code, RESULT_SUCCESS if successful.
 """
 function mcc152_a_out_write_all(address::Integer, options::Union{Options, Integer}, values::T) where T <: AbstractArray{Float64}
-    resultcode = ccall((:mcc152_a_out_write_all, libdaqhats), Cint, (UInt8, UInt32, Ptr{Cdouble}), address, options, values)
+    valuesc = [values[1] values[2]]  # row array required for c-program (reshape does not work)
+    resultcode = ccall((:mcc152_a_out_write_all, libdaqhats), Cint, (UInt8, UInt32, Ptr{Cdouble}), address, options, valuesc)
     mcc_error(resultcode)
     return resultcode
 end

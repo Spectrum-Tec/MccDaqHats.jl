@@ -133,7 +133,7 @@ end
     waituntil(stoptime)
 Wait until specified time for timing loops as required for MCC152
 
-Stop time is determined by stoptime = time_ns() + round(UInt64, 1e9*deltatime)
+stoptime is given in nanoseconds based on the reference for time_ns()
 """
 @inline function waituntil(stoptime::UInt64)
     while time_ns() < stoptime
