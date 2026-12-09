@@ -1,6 +1,16 @@
 # This file contains helper functions for the MCC DAQ HAT Python examples.
 
-    # type: (HatIDs) -> int
+# Channel definitions
+CHAN0 = 0x01 << 0
+CHAN1 = 0x01 << 1
+CHAN2 = 0x01 << 2
+CHAN3 = 0x01 << 3
+CHAN4 = 0x01 << 4
+CHAN5 = 0x01 << 5
+CHAN6 = 0x01 << 6
+CHAN7 = 0x01 << 7
+MAX_CHAN_ARRAY_LENGTH = 32
+
 """
     select_hat_device(filter_by_id)
 This function performs a query of available DAQ HAT devices and determines

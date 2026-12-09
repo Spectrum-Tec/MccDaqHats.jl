@@ -1,3 +1,31 @@
+
+# create struct at top level for device information
+struct MCC172DeviceInfo
+    NUM_AI_CHANNELS::UInt8    	# The number of analog input channels. UInt8(2)
+    AI_MIN_CODE::Int32			# The minimum uncalibrated ADC code. (-8,388,608 or -2^23)
+    AI_MAX_CODE::Int32			# The maximum uncalibrated ADC code. (8,388,607 or 2^23-1)
+    AI_VOLTAGE_MIN::Float64		# The input voltage corresponding to the minimum code. (-5V)
+    AI_VOLTAGE_MAX::Float64		# The input voltage corresponding to the maximum code. (+5V - 1*LSB)
+    AI_RANGE_MIN::Float64		# The minimum voltage of the input range. (-5v)
+    AI_RANGE_MAX::Float64		# The maximum voltage of the input range. (+5v)
+end
+
+#="""
+	chandict()
+Dictionary of channel definitions (addresses)
+"""
+function chandict()
+    chdict = Dict{Symbol, UInt8}(
+        :CHAN0 => 0x01 << 0,
+        :CHAN1 => 0x01 << 1,
+        :CHAN2 => 0x01 << 2,
+        :CHAN3 => 0x01 << 3,
+        :CHAN4 => 0x01 << 4,
+        :CHAN5 => 0x01 << 5,
+        :CHAN6 => 0x01 << 6,
+        :CHAN7 => 0x01 << 7)
+end=#
+
 """
     function wait_for_trigger(address)
 

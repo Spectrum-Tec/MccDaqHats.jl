@@ -1,5 +1,9 @@
 module MccDaqHats
 
+# c function documentation at https://mccdaq.github.io/daqhats/c.html
+# Global functions and data - https://mccdaq.github.io/daqhats/c.html
+# mcc172 functions - https://mccdaq.github.io/daqhats/c.html
+
 # from daqhats.jl
 # constants 
 export HatIDs, ResultCode, HatInfo, HatInfoTemp, TriggerMode, SourceType, Options
