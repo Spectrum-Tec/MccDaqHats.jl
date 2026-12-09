@@ -70,6 +70,7 @@ export mcc152_info
 export mcc152_serial
 export mcc152_a_out_write
 export mcc152_a_out_write_all
+export mcc152_a_out_write_all_fast
 export mcc152_dio_reset
 export mcc152_dio_input_read_bit
 export mcc152_dio_input_read_port

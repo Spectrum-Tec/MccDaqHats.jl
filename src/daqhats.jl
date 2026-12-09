@@ -48,6 +48,8 @@ end
     SOURCE_SLAVE = 2
 end
 
+const MAX_NUMBER_HATS = 8
+
 @cenum Options::UInt32 begin
 	OPTS_DEFAULT = 0x0000         # Default behavior.
 	OPTS_NOSCALEDATA = 0x0001     # Read / write unscaled data.
@@ -57,58 +59,6 @@ end
 	OPTS_CONTINUOUS = 0x0010      # Run until explicitly stopped.
 end
 
-#@cenum Status::UInt32 begin       # These were made into cenum on 2026 Nov 28
-	STATUS_HW_OVERRUN = 0x0001
-	STATUS_BUFFER_OVERRUN = 0x0002
-	STATUS_TRIGGERED = 0x0004
-	STATUS_RUNNING = 0x0008
-#end
-
-@cenum TriggerMode::UInt32 begin
-    TRIG_RISING_EDGE = 0
-    TRIG_FALLING_EDGE = 1
-    TRIG_ACTIVE_HIGH = 2
-    TRIG_ACTIVE_LOW = 3
-end
-
-# DIO Configuration Items
-@cenum DIOConfigItem::UInt8 begin
-    DIO_DIRECTION       = 0    # Configure channel direction
-    DIO_PULL_CONFIG     = 1    # Configure pull-up/down resistor
-    DIO_PULL_ENABLE     = 2    # Enable pull-up/down resistor
-    DIO_INPUT_INVERT    = 3    # Configure input inversion
-    DIO_INPUT_LATCH     = 4    # Configure input latching
-    DIO_OUTPUT_TYPE     = 5    # Configure output type
-    DIO_INT_MASK        = 6    # Configure interrupt mask
-end
-
-const A_IN_MODE_SE_FLAG = 0x00
-
-const A_IN_MODE_DIFF_FLAG = 0x08
-
-const A_IN_MODE_BIT_MASK = 0x08
-
-const A_IN_MODE_BIT_POS = 3
-
-const A_IN_RANGE_BIP_10V_FLAG = 0x00
-
-const A_IN_RANGE_BIP_5V_FLAG = 0x10
-
-const A_IN_RANGE_BIP_2V_FLAG = 0x20
-
-const A_IN_RANGE_BIP_1V_FLAG = 0x30
-
-const A_IN_RANGE_BIT_MASK = 0x30
-
-const A_IN_RANGE_BIT_POS = 4
-
-const OPEN_TC_VALUE = -9999.0
-
-const OVERRANGE_TC_VALUE = -8888.0
-
-const COMMON_MODE_TC_VALUE = -7777.0
-
-const MAX_NUMBER_HATS = 8
 
 struct HatInfoTemp
     address::UInt8 						# The board address.
@@ -124,6 +74,13 @@ struct HatInfo
     product_name::String	# The product name
 end
 
+@cenum TriggerMode::UInt32 begin
+    TRIG_RISING_EDGE = 0
+    TRIG_FALLING_EDGE = 1
+    TRIG_ACTIVE_HIGH = 2
+    TRIG_ACTIVE_LOW = 3
+end
+
 struct Status
     hardwareoverrun::Bool
     bufferoverrun::Bool
@@ -131,6 +88,29 @@ struct Status
     running::Bool
 end
 
+#@cenum Status::UInt32 begin       # These were made into cenum on 2026 Nov 28
+	STATUS_HW_OVERRUN = 0x0001
+	STATUS_BUFFER_OVERRUN = 0x0002
+	STATUS_TRIGGERED = 0x0004
+	STATUS_RUNNING = 0x0008
+#end
+
+# DIO Configuration Items
+@cenum DIOConfigItem::UInt8 begin
+    DIO_DIRECTION       = 0    # Configure channel direction
+    DIO_PULL_CONFIG     = 1    # Configure pull-up/down resistor
+    DIO_PULL_ENABLE     = 2    # Enable pull-up/down resistor
+    DIO_INPUT_INVERT    = 3    # Configure input inversion
+    DIO_INPUT_LATCH     = 4    # Configure input latching
+    DIO_OUTPUT_TYPE     = 5    # Configure output type
+    DIO_INT_MASK        = 6    # Configure interrupt mask
+end
+
+const OPEN_TC_VALUE = -9999.0
+
+const OVERRANGE_TC_VALUE = -8888.0
+
+const COMMON_MODE_TC_VALUE = -7777.0
 ridDict = Dict{UInt16, String}(         # match HAT symbol to UInt16
 0x0000 => "HAT_ID_ANY",       		# Match any DAQ HAT ID in hatlist().
 0x0142 => "HAT_ID_MCC_118",  		# MCC 118 ID.

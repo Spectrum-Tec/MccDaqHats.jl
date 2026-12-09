@@ -1,30 +1,6 @@
 # module Mcc128
 
-# using CEnum  # imported in MccDaqHats.jl
-
-@cenum AnalogInputMode::UInt32 begin
-    A_IN_MODE_SE = 0
-    A_IN_MODE_DIFF = 1
-end
-
-@cenum AnalogInputRange::UInt32 begin
-    A_IN_RANGE_BIP_10V = 0
-    A_IN_RANGE_BIP_5V = 1
-    A_IN_RANGE_BIP_2V = 2
-    A_IN_RANGE_BIP_1V = 3
-end
-
-struct MCC128DeviceInfo
-    NUM_AI_MODES::UInt8
-    NUM_AI_CHANNELS::NTuple{2, UInt8}
-    AI_MIN_CODE::UInt16
-    AI_MAX_CODE::UInt16
-    NUM_AI_RANGES::UInt8
-    AI_MIN_VOLTAGE::NTuple{4, Cdouble}
-    AI_MAX_VOLTAGE::NTuple{4, Cdouble}
-    AI_MIN_RANGE::NTuple{4, Cdouble}
-    AI_MAX_RANGE::NTuple{4, Cdouble}
-end
+include("mcc128_utils.jl")
 
 """
 	mcc128_open(address::Integer)

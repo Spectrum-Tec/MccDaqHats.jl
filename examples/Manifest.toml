@@ -2,7 +2,7 @@
 
 julia_version = "1.10.14"
 manifest_format = "2.0"
-project_hash = "dec34830a875c4e8d2ab03de67bf9076ff3f814e"
+project_hash = "a185d12db48af37c8f86fb41fa4ea7fb010a8af3"
 
 [[deps.ATK_jll]]
 deps = ["Artifacts", "Glib_jll", "JLLWrappers", "Libdl"]
