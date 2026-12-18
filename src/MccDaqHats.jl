@@ -118,7 +118,6 @@ include("daqhats.jl")           # general daqhats commands
 include("mcc128.jl")            # MCC128 commands
 include("mcc152.jl")            # MCC152 commands
 include("mcc172.jl")            # MCC172 commands
-include("mcc172_utils.jl")
 include("trigger_WiringPi.jl")  # trigger source for synchronous scans on MCC172
 # BaremetalPi works well with Pi4, WiringPi should work with all Pi's, Gpiod used to work
 # add dependencies to project.toml if you change the trigger

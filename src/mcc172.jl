@@ -1,6 +1,7 @@
 #Module Mcc172
 
-# using Dates # could have calibration_date() return Date
+include("mcc172_utils.jl")
+# using Dates # could have calibration_date() return type Date
 
 """
 	mcc172_open(address::Integer)
