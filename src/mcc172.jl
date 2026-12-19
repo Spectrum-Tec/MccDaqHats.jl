@@ -467,7 +467,7 @@ function mcc172_trigger_config(address::Integer, source::SourceType, mode::Trigg
 end
 
 """
-	mcc172_a_in_scan_start(address::Integer, channel_mask::UInt8, samples_per_channel::UInt32, options::UInt32)
+	mcc172_a_in_scan_start(address::Integer, channel_mask::Integer, samples_per_channel::Integers, options::Union{Integer,Options})
 Start capturing analog input data from the specified channels.
 
 The scan runs as a separate thread from the user’s code. The function 
@@ -537,7 +537,7 @@ function mcc172_a_in_scan_start(address::Integer, channel_mask::Integer, samples
 end
 
 """
-	mcc172_a_in_scan_start(address::Int32, channel_mask::UInt8, samples_per_channel::UInt32, options::Vector{T}) where T<:Options
+	mcc172_a_in_scan_start(address::Integer, channel_mask::Integer, samples_per_channel::Integer, options::Vector{T}) where T<:Union{Integer,Options}
 Put the options as a vector and this program will perform the option masking and call the scan start program
 
 Note options must be a Cenum [OPTS_DEFAULT, OPTS_NOSCALEDATA, OPTS_NOCALIBRATEDATA, OPTS_EXTCLOCK, OPTS_EXTTRIGGER, OPTS_CONTINUOUS])`

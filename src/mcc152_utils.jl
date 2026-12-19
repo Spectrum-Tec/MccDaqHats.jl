@@ -12,7 +12,7 @@ struct MCC152DeviceInfo
     AO_MAX_RANGE::Cdouble    # Maximum voltage range (5.0V)
 end
 
-@cenum DIOConfigItem::UInt32 begin
+@cenum DIOConfigItem::UInt8 begin
     DIO_DIRECTION = 0       # Configure channel direction.
     DIO_PULL_CONFIG = 1     # Configure pull-up/pull-down resistor.
     DIO_PULL_ENABLE = 2     # Enable pull-up/pull-down resistor.

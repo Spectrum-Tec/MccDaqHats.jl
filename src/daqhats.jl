@@ -233,12 +233,12 @@ function hat_list(filter_id::HatIDs, number::Integer)
 			# list[i] = HatInfoTemp(0, 0, 0, map(UInt8, (string(repeat(" ",256))...,)))
 		end
 		
-		resultcode = ccall((:hat_list, libdaqhats), 
-		Cint, (UInt16, Ptr{HatInfo}), filter_id, listtmp)
+		resultcode = ccall((:hat_list, libdaqhats), Cint, (UInt16, Ptr{HatInfo}), filter_id, listtmp)
 		# get only the required text from .product_name
 		for i = 1:number
 			a = String([listtmp[i].product_name...])
 			f = findfirst(Char(0x0), a)
+			isnothing(f) && error("Product Name is not Valid")
 			p = SubString(a, 1:f-1)
 			keyvalue = string(ridDict[listtmp[i].id])
 			list[i] = HatInfo(listtmp[i].address, keyvalue, listtmp[i].version, p)

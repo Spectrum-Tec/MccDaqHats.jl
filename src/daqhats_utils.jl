@@ -51,7 +51,7 @@ function select_hat_device(filter_by_id)
         println()
 
         println("Select the address of the HAT device to use: ")
-        address = parse(Integer, (readline()))
+        address = parse(Integer, readline())
 
         # Verify the selected address is valid.
         for h in 1:number_of_hats
@@ -130,12 +130,10 @@ Raises:
     ValueError: If there is an invalid channel specified.
 
 """
-function validate_channels(channel_set::Vector{<:Integer})
-    # this is for boards not channels
-    number_of_channels = length(channel_set)
+function validate_channels(channel_set::Vector{<:Integer}, number_of_channels::Integer)
     valid_chans = 1:number_of_channels
     if !issubset(channel_set, valid_chans)
-        error("Error: Invalid channel selected - must be $(min(valid_chans)) - $(max(valid_chans))")
+        error("Error: Invalid channel selected - must be from $(minimum(valid_chans)) to $(maximum(valid_chans))")
     end
 end
 

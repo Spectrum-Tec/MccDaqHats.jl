@@ -1,6 +1,6 @@
 # using CEnum  # imported in MccDaqHats.jl
 
-@cenum AnalogInputMode::UInt32 begin
+@cenum AnalogInputMode::UInt8 begin
     A_IN_MODE_SE = 0
     A_IN_MODE_DIFF = 1
 end
@@ -10,7 +10,7 @@ const A_IN_MODE_DIFF_FLAG = 0x08
 const A_IN_MODE_BIT_MASK = 0x08
 const A_IN_MODE_BIT_POS = 3
 
-@cenum AnalogInputRange::UInt32 begin
+@cenum AnalogInputRange::UInt8 begin
     A_IN_RANGE_BIP_10V = 0  # +/- 10 V
     A_IN_RANGE_BIP_5V = 1   # +/- 5 V
     A_IN_RANGE_BIP_2V = 2   # +/- 2 V

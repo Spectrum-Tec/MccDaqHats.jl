@@ -470,7 +470,7 @@ function mcc128_a_in_scan_start(address::Integer, channel_mask::Integer, samples
 		optionmask = optionmask | UInt32(option)
 	end
     @debug @show(optionmask)
-	mcc128_a_in_read(address, channel_mask, samples_per_channel, sample_rate_per_channel, optionmask)
+	mcc128_a_in_scan_start(address, channel_mask, samples_per_channel, sample_rate_per_channel, optionmask)
 end
 
 """
@@ -628,7 +628,7 @@ function mcc128_a_in_scan_queue_start(address, queue_count, samples_per_channel,
     queue = Ref{UInt8}()
     resultcode = ccall((:mcc128_a_in_scan_queue_start, libdaqhats), Cint, (UInt8, UInt8, Ptr{UInt8}, UInt32, Cdouble, UInt32), address, queue_count, queue, samples_per_channel, sample_rate_per_channel, options)
     mcc_error(resultcode)
-	return resultcode, unsafe_load(queue)
+	return resultcode, queue[]
 end
 
 # The following two functions were created by Clang but are not in the documentation
