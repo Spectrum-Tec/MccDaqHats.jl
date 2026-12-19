@@ -88,7 +88,7 @@ struct Status
     running::Bool
 end
 
-#@cenum Status::UInt32 begin       # These were made into cenum on 2026 Nov 28
+#@cenum Status::UInt16 begin       # These were made into cenum on 2026 Nov 28
 	STATUS_HW_OVERRUN = 0x0001
 	STATUS_BUFFER_OVERRUN = 0x0002
 	STATUS_TRIGGERED = 0x0004
@@ -126,18 +126,19 @@ struct MccError <: Exception
 end
 const mccerror_message = Dict{Cint, String}(
 		0 => "Success, no errors",
-		-1 => "A parameter passed to the function was incorrect.",
-		-2 => "The device is busy.",
-		-3 => "There was a timeout accessing a resource.",
-		-4 => "There was a timeout while obtaining a resource lock.",
-		-5 => "The device at the specified address is not the correct type.",
-		-6 => "A needed resource was not available.",
-		-7 => "Could not communicate with the device.",
-		-10 => "Some other error occurred.")
+		1 => "A parameter passed to the function was incorrect.",
+		2 => "The device is busy.",
+		3 => "There was a timeout accessing a resource.",
+		4 => "There was a timeout while obtaining a resource lock.",
+		5 => "The device at the specified address is not the correct type.",
+		6 => "A needed resource was not available.",
+		7 => "Could not communicate with the device.",
+		10 => "Some other error occurred.")
+
 function Base.showerror(io::IO, e::MccError)
 	print(io, "MccError: ", mccerror_message[e.code])
 end
-mcc_error(code::Integer) = all(code .!= [0, -2]) && throw(MccError(code))
+mcc_error(code::Integer) = all(code .!= [0, 2]) && throw(MccError(code))
 
 """
 	printerror(resultcode)
@@ -147,14 +148,14 @@ function printerror(resultcode)
 	# map resultcode to descriptive string
 	resultDict = Dict{Int32, String}(
 		0 => "Success, no errors",
-		-1 => "A parameter passed to the function was incorrect.",
-		-2 => "The device is busy.",
-		-3 => "There was a timeout accessing a resource.",
-		-4 => "There was a timeout while obtaining a resource lock.",
-		-5 => "The device at the specified address is not the correct type.",
-		-6 => "A needed resource was not available.",
-		-7 => "Could not communicate with the device.",
-		-10 => "Some other error occurred.")
+		1 => "A parameter passed to the function was incorrect.",
+		2 => "The device is busy.",
+		3 => "There was a timeout accessing a resource.",
+		4 => "There was a timeout while obtaining a resource lock.",
+		5 => "The device at the specified address is not the correct type.",
+		6 => "A needed resource was not available.",
+		7 => "Could not communicate with the device.",
+		10 => "Some other error occurred.")
 	if resultcode != 0
 		# @show(resultcode)
 		error(resultDict[resultcode])
@@ -219,7 +220,7 @@ function hat_list(filter_id::HatIDs)
 end
 
 function hat_list(filter_id::HatIDs, number::Integer)
-	number < 1 && error("Must have at least 1 HAT")
+	number < 1 && error("Must have at least 1 HAT of specified type")
 	# number of HATS installed
 	numbermax = ccall((:hat_list, libdaqhats), Cint, (UInt16, Ptr{Cvoid}), filter_id, C_NULL)
 
