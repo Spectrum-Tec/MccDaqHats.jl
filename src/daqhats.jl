@@ -95,30 +95,19 @@ end
 	STATUS_RUNNING = 0x0008
 #end
 
-# DIO Configuration Items
-@cenum DIOConfigItem::UInt8 begin
-    DIO_DIRECTION       = 0    # Configure channel direction
-    DIO_PULL_CONFIG     = 1    # Configure pull-up/down resistor
-    DIO_PULL_ENABLE     = 2    # Enable pull-up/down resistor
-    DIO_INPUT_INVERT    = 3    # Configure input inversion
-    DIO_INPUT_LATCH     = 4    # Configure input latching
-    DIO_OUTPUT_TYPE     = 5    # Configure output type
-    DIO_INT_MASK        = 6    # Configure interrupt mask
-end
-
 const OPEN_TC_VALUE = -9999.0
 
 const OVERRANGE_TC_VALUE = -8888.0
 
 const COMMON_MODE_TC_VALUE = -7777.0
 ridDict = Dict{UInt16, String}(         # match HAT symbol to UInt16
-0x0000 => "HAT_ID_ANY",       		# Match any DAQ HAT ID in hatlist().
-0x0142 => "HAT_ID_MCC_118",  		# MCC 118 ID.
+0x0000 => "HAT_ID_ANY",       			# Match any DAQ HAT ID in hatlist().
+0x0142 => "HAT_ID_MCC_118",  			# MCC 118 ID.
 0x8142 => "HAT_ID_MCC_118_BOOTLOADER",  # MCC 118 in firmware update mode ID.
-0x0146 => "HAT_ID_MCC_128",  		# MCC 128 ID.
-0x0143 => "HAT_ID_MCC_134",  		# MCC 134 ID.
-0x0144 => "HAT_ID_MCC_152",  		# MCC 152 ID.
-0x0145 => "HAT_ID_MCC_172")  		# MCC 172 ID.
+0x0146 => "HAT_ID_MCC_128",  			# MCC 128 ID.
+0x0143 => "HAT_ID_MCC_134",  			# MCC 134 ID.
+0x0144 => "HAT_ID_MCC_152",  			# MCC 152 ID.
+0x0145 => "HAT_ID_MCC_172")  			# MCC 172 ID.
 
 # error handling
 struct MccError <: Exception
