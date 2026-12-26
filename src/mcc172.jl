@@ -645,17 +645,17 @@ buffer_size_samples: The size of the buffer in samples. Each sample is a double.
 samples_read_per_channel: Returns the actual number of samples read from each channel.
 """
 function mcc172_a_in_scan_read(address::Integer, samples_per_channel::Integer, mcc172_num_channels::Integer, timeout::Real)
-	status = Ref{UInt16}()					# Initialize
 	@debug @show(samples_per_channel)
 	
 	if samples_per_channel == -1
-		result_code, status, samples_per_channel = mcc172_a_in_scan_status(address)
+		_, status, samples_per_channel = mcc172_a_in_scan_status(address)
 	end
 	
+	# Initialize
 	buffer_size_samples::Int32 = samples_per_channel * mcc172_num_channels
 	buffer = Vector{Float64}(undef, buffer_size_samples)
-
-	samples_read_per_channel = Ref{UInt32}() # Initialize
+	status = Ref{UInt16}()
+	samples_read_per_channel = Ref{UInt32}()
 	@debug @show(buffer_size_samples, samples_per_channel)
 
 	resultcode = ccall((:mcc172_a_in_scan_read, libdaqhats),
@@ -668,25 +668,21 @@ function mcc172_a_in_scan_read(address::Integer, samples_per_channel::Integer, m
 end
 
 """
-	mcc172_a_in_scan_read!(buffer::Vector{Float64}, address::Integer, samples_per_channel::Integer, mcc172_num_channels::Integer, timeout::Real)
+	mcc172_a_in_scan_read!(buffer::Vector{Float64}, address::Integer, samples_per_channel::Integer, num_channels::Integer, timeout::Real)
 version of mcc172_a_in_scan_read() where buffer is passed in rather than allocated
 
 See help for mcc172_a_in_scan_read 
 """
-function mcc172_a_in_scan_read!(buffer::Vector{Float64}, address::Integer, samples_per_channel::Integer, mcc172_num_channels::Integer, timeout::Real)
+function mcc172_a_in_scan_read!(buffer::Vector{Float64}, address::Integer, samples_per_channel::Integer, num_channels::Integer, timeout::Real)
 	# review comments for mcc172_a_in_scan_read
+		
+	# checking 
+	samples_per_channel == -1 || error("Use mcc172_a_in_scan_read for samples_per_channel = -1")
+	length(buffer) == (samples_per_channel * num_channels) || error("Buffer size error, $(length(buffer)) != $(samples_per_channel * num_channels)")
 	
-	status = Ref{UInt16}()					# Initialize
-	
-	if samples_per_channel == -1
-		error("Use mcc172_a_in_scan_read for samples_per_channel = -1")
-	end
-	
-	buffer_size_samples::Int32 = length(buffer)
-	buffer_size_samples2::Int32 = samples_per_channel * mcc172_num_channels
-	buffer_size_samples == buffer_size_samples2 || error("Buffer size error, $buffer_size_samples != $buffer_size_samples2")
-
-	samples_read_per_channel = Ref{UInt32}() # Initialize
+	# Initialize
+	status = Ref{UInt16}()
+	samples_read_per_channel = Ref{UInt32}()
 	@debug @show(buffer_size_samples, samples_per_channel)
 
 	resultcode = ccall((:mcc172_a_in_scan_read, libdaqhats),
@@ -695,7 +691,7 @@ function mcc172_a_in_scan_read!(buffer::Vector{Float64}, address::Integer, sampl
 
 	samples_per_channel == samples_read_per_channel[] || error("Samples read per channel error $samples_per_channel != $samples_read_per_channel")
 	mcc_error(resultcode)
-	return resultcode, status[], samples_read_per_channel[]
+	return resultcode, status[], samples_per_channel
 end
 
 
